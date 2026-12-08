@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinPulse Toolkit — Free Personal Finance & Freelance Calculators</title>
+  <meta name="description" content="Free interactive personal finance and freelance calculators: Extra Payment Loan Payoff Simulator, Compound Interest Visualizer, Freelance Quarterly Tax Estimator, and Hourly-to-Salary Currency Converter." />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js for Interactive Financial Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Custom range slider styling for crisp fintech feel */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #059669;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #047857;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #059669;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    /* Hide scrollbar for horizontal pill switcher on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR & TOOL SWITCHER                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center justify-between">
+          <a href="#" onclick="switchTool('loan'); return false;" class="flex items-center gap-2.5 group">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm group-hover:bg-emerald-700 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-extrabold text-lg tracking-tight text-slate-900">FinPulse</span>
+              <span class="ml-1 text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Toolkit</span>
+            </div>
+          </a>
+
+          <a href="#educational-guide" class="md:hidden text-xs font-semibold text-slate-600 hover:text-emerald-700 px-2.5 py-1.5 rounded-lg bg-slate-100">
+            Guides & FAQ
+          </a>
+        </div>
+
+        <!-- 4-Tool Navigation Switcher -->
+        <nav aria-label="Calculator Switcher" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+          <button id="nav-loan" onclick="switchTool('loan')" class="tool-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+            <span>Loan Payoff</span>
+          </button>
+          <button id="nav-compound" onclick="switchTool('compound')" class="tool-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span>Compound Interest</span>
+          </button>
+          <button id="nav-tax" onclick="switchTool('tax')" class="tool-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span>Freelance Tax</span>
+          </button>
+          <button id="nav-salary" onclick="switchTool('salary')" class="tool-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span>Salary & Currency</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-16">
+
+    <!-- =================================================================== -->
+    <!-- AD SLOT 1: TOP LEADERBOARD (AdSense Compliant Spacing)              -->
+    <!-- Replace the inner placeholder div with your <ins class="adsbygoogle"> -->
+    <!-- =================================================================== -->
+    <div class="mb-7">
+      <div class="w-full max-w-4xl mx-auto bg-slate-100/90 border border-dashed border-slate-300 rounded-2xl p-3 flex flex-col items-center justify-center text-center min-h-[92px]">
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1">Advertisement · Top Leaderboard (728×90 / Responsive)</span>
+        <p class="text-xs text-slate-500">Google AdSense Display Unit Slot — Automatically adapts to desktop & mobile viewports</p>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- DYNAMIC TOOL HEADER & ACTION BAR                                    -->
+    <!-- =================================================================== -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="tool-badge">Debt Acceleration Simulator</span>
+        </div>
+        <h1 id="tool-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Extra Payment Loan Payoff Calculator
+        </h1>
+        <p id="tool-subtitle" class="text-sm sm:text-base text-slate-600 mt-1 max-w-2xl">
+          Calculate how much interest you save and how many months earlier you become debt-free by adding extra monthly payments.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="copyShareableSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 text-slate-700 text-xs sm:text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>Copy Summary</span>
+        </button>
+        <button onclick="resetCurrentTool()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs sm:text-sm font-semibold shadow-sm transition">
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 1: EXTRA PAYMENT LOAN PAYOFF CALCULATOR                        -->
+    <!-- =================================================================== -->
+    <section id="panel-loan" class="tool-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Inputs -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Loan Parameters</h2>
+
+        <!-- Loan Balance -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="loan-balance-num" class="text-sm font-semibold text-slate-700">Remaining Loan Balance</label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="loan-balance-num" type="number" min="500" max="1000000" step="500" value="28000"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="loan-balance-range" type="range" min="1000" max="250000" step="500" value="28000" />
+        </div>
+
+        <!-- Interest Rate (APR) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="loan-rate-num" class="text-sm font-semibold text-slate-700">Interest Rate (APR)</label>
+            <div class="relative w-28">
+              <input id="loan-rate-num" type="number" min="0.1" max="35" step="0.1" value="6.8"
+                class="w-full pl-3 pr-7 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">%</span>
+            </div>
+          </div>
+          <input id="loan-rate-range" type="range" min="1" max="25" step="0.1" value="6.8" />
+        </div>
+
+        <!-- Loan Term (Years) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="loan-term-num" class="text-sm font-semibold text-slate-700">Remaining Term (Years)</label>
+            <div class="relative w-28">
+              <input id="loan-term-num" type="number" min="1" max="40" step="1" value="5"
+                class="w-full pl-3 pr-10 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">yrs</span>
+            </div>
+          </div>
+          <input id="loan-term-range" type="range" min="1" max="30" step="1" value="5" />
+        </div>
+
+        <!-- Extra Monthly Payment -->
+        <div class="pt-3 border-t border-slate-100">
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="loan-extra-num" class="text-sm font-bold text-emerald-700">Extra Monthly Payment</label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-600 text-sm font-bold">$</span>
+              <input id="loan-extra-num" type="number" min="0" max="25000" step="25" value="200"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-emerald-900 bg-emerald-50/70 border border-emerald-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="loan-extra-range" type="range" min="0" max="2000" step="25" value="200" />
+          <div class="flex gap-1.5 mt-2.5">
+            <button type="button" onclick="setLoanExtra(50)" class="flex-1 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 transition">+$50</button>
+            <button type="button" onclick="setLoanExtra(150)" class="flex-1 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 transition">+$150</button>
+            <button type="button" onclick="setLoanExtra(300)" class="flex-1 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 transition">+$300</button>
+            <button type="button" onclick="setLoanExtra(500)" class="flex-1 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 transition">+$500</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Results & Chart -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <!-- KPI Highlight Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+              <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Total Interest Saved</p>
+              <p id="loan-res-saved" class="text-2xl font-extrabold text-emerald-700 mt-1">$1,532</p>
+              <p id="loan-res-payoff-date" class="text-xs text-emerald-700/80 mt-1">Debt-free 18 mos sooner</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Accelerated Payoff</p>
+              <p id="loan-res-new-time" class="text-2xl font-extrabold text-slate-900 mt-1">3 yrs 6 mos</p>
+              <p id="loan-res-orig-time" class="text-xs text-slate-500 mt-1">vs. 5 yrs 0 mos standard</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">New Monthly Total</p>
+              <p id="loan-res-monthly" class="text-2xl font-extrabold text-slate-900 mt-1">$752</p>
+              <p id="loan-res-base-monthly" class="text-xs text-slate-500 mt-1">Base payment: $552/mo</p>
+            </div>
+          </div>
+
+          <!-- Chart Container -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Remaining Balance Trajectory</h3>
+              <div class="flex items-center gap-3 text-xs font-medium">
+                <span class="flex items-center gap-1.5 text-slate-500"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Standard</span>
+                <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>With Extra Payment</span>
+              </div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="loanChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Comparison Bar -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span>Standard Total Interest: <strong id="loan-res-orig-int" class="text-slate-800">$5,109</strong></span>
+          <span>Accelerated Total Interest: <strong id="loan-res-new-int" class="text-emerald-700">$3,577</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 2: COMPOUND INTEREST & INFLATION-ADJUSTED VISUALIZER           -->
+    <!-- =================================================================== -->
+    <section id="panel-compound" class="tool-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Inputs -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Investment Inputs</h2>
+
+        <!-- Initial Deposit -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="comp-initial-num" class="text-sm font-semibold text-slate-700">Initial Investment</label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="comp-initial-num" type="number" min="0" max="5000000" step="500" value="10000"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="comp-initial-range" type="range" min="0" max="200000" step="1000" value="10000" />
+        </div>
+
+        <!-- Monthly Contribution -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="comp-monthly-num" class="text-sm font-semibold text-slate-700">Monthly Contribution</label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="comp-monthly-num" type="number" min="0" max="100000" step="50" value="500"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="comp-monthly-range" type="range" min="0" max="5000" step="50" value="500" />
+        </div>
+
+        <!-- Annual Return Rate -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="comp-rate-num" class="text-sm font-semibold text-slate-700">Estimated Annual Return</label>
+            <div class="relative w-28">
+              <input id="comp-rate-num" type="number" min="0.5" max="25" step="0.5" value="8.0"
+                class="w-full pl-3 pr-7 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">%</span>
+            </div>
+          </div>
+          <input id="comp-rate-range" type="range" min="1" max="15" step="0.5" value="8.0" />
+        </div>
+
+        <!-- Time Horizon (Years) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="comp-years-num" class="text-sm font-semibold text-slate-700">Investment Horizon</label>
+            <div class="relative w-28">
+              <input id="comp-years-num" type="number" min="1" max="50" step="1" value="20"
+                class="w-full pl-3 pr-10 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">yrs</span>
+            </div>
+          </div>
+          <input id="comp-years-range" type="range" min="1" max="45" step="1" value="20" />
+        </div>
+
+        <!-- Inflation Adjustment Toggle -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <label for="comp-inflation-toggle" class="text-sm font-semibold text-slate-800 cursor-pointer">Adjust for 2.5% Inflation</label>
+            <p class="text-xs text-slate-500">Show purchasing power in today's dollars</p>
+          </div>
+          <input id="comp-inflation-toggle" type="checkbox" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Right Column: Results & Stacked Growth Chart -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+              <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Future Portfolio Value</p>
+              <p id="comp-res-total" class="text-2xl font-extrabold text-emerald-700 mt-1">$343,803</p>
+              <p id="comp-res-mode-note" class="text-xs text-emerald-700/80 mt-1">Nominal future dollars</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Principal</p>
+              <p id="comp-res-principal" class="text-2xl font-extrabold text-slate-900 mt-1">$130,000</p>
+              <p id="comp-res-principal-pct" class="text-xs text-slate-500 mt-1">38% of final balance</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Compound Growth</p>
+              <p id="comp-res-interest" class="text-2xl font-extrabold text-slate-900 mt-1">$213,803</p>
+              <p id="comp-res-interest-pct" class="text-xs text-emerald-600 font-semibold mt-1">62% earned from interest</p>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Principal vs. Compound Growth</h3>
+              <div class="flex items-center gap-3 text-xs font-medium">
+                <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700"></span>Principal</span>
+                <span class="flex items-center gap-1.5 text-emerald-700"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Compound Interest</span>
+              </div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="compoundChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <span>Compounded Monthly · Contributions at End of Month</span>
+          <span>Growth Multiplier: <strong id="comp-res-multiplier" class="text-emerald-700">2.64x</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 3: FREELANCE QUARTERLY TAX & SET-ASIDE ESTIMATOR               -->
+    <!-- =================================================================== -->
+    <section id="panel-tax" class="tool-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Inputs -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Freelance Income & Deductions</h2>
+
+        <!-- Gross Annual Freelance Revenue -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="tax-gross-num" class="text-sm font-semibold text-slate-700">Annual Gross Freelance Income</label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="tax-gross-num" type="number" min="1000" max="2000000" step="1000" value="85000"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="tax-gross-range" type="range" min="5000" max="300000" step="1000" value="85000" />
+        </div>
+
+        <!-- Deductible Business Expenses -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="tax-exp-num" class="text-sm font-semibold text-slate-700">Annual Business Expenses</label>
+            <div class="relative w-32">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="tax-exp-num" type="number" min="0" max="1000000" step="500" value="12000"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="tax-exp-range" type="range" min="0" max="100000" step="500" value="12000" />
+        </div>
+
+        <!-- Filing Status -->
+        <div>
+          <label for="tax-filing" class="block text-sm font-semibold text-slate-700 mb-1.5">Federal Filing Status</label>
+          <select id="tax-filing" class="w-full px-3.5 py-2 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white">
+            <option value="single">Single ($15,000 Standard Deduction)</option>
+            <option value="married">Married Filing Jointly ($30,000 Standard Deduction)</option>
+            <option value="hoh">Head of Household ($22,500 Standard Deduction)</option>
+          </select>
+        </div>
+
+        <!-- State Income Tax Rate -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="tax-state-num" class="text-sm font-semibold text-slate-700">Estimated State Tax Rate</label>
+            <div class="relative w-28">
+              <input id="tax-state-num" type="number" min="0" max="15" step="0.5" value="4.5"
+                class="w-full pl-3 pr-7 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">%</span>
+            </div>
+          </div>
+          <input id="tax-state-range" type="range" min="0" max="13" step="0.5" value="4.5" />
+        </div>
+      </div>
+
+      <!-- Right Column: Results & Breakdown Chart -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+              <p class="text-xs font-semibold text-emerald-800 uppercase tracking-wide">Per-Invoice Set-Aside</p>
+              <p id="tax-res-setaside-pct" class="text-2xl font-extrabold text-emerald-700 mt-1">24.8%</p>
+              <p class="text-xs text-emerald-700/80 mt-1">Transfer to tax vault on every payout</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Quarterly IRS Payment</p>
+              <p id="tax-res-quarterly" class="text-2xl font-extrabold text-slate-900 mt-1">$4,528</p>
+              <p class="text-xs text-slate-500 mt-1">Due Apr, Jun, Sep & Jan 15</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Estimated Net Take-Home</p>
+              <p id="tax-res-net" class="text-2xl font-extrabold text-slate-900 mt-1">$54,888</p>
+              <p id="tax-res-net-mo" class="text-xs text-slate-500 mt-1">$4,574 / month after tax & exp</p>
+            </div>
+          </div>
+
+          <!-- Tax Breakdown Table & Doughnut Chart -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-5 relative h-48">
+              <canvas id="taxChart"></canvas>
+            </div>
+            <div class="sm:col-span-7 space-y-2.5 text-sm">
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                <span class="text-slate-600">Net Self-Employment Profit</span>
+                <strong id="tax-res-profit" class="text-slate-900">$73,000</strong>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Self-Employment Tax (15.3%)</span>
+                <strong id="tax-res-se" class="text-slate-900">$10,315</strong>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Est. Federal Income Tax</span>
+                <strong id="tax-res-fed" class="text-slate-900">$5,187</strong>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
+                <span class="text-slate-600 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>Est. State Income Tax</span>
+                <strong id="tax-res-state" class="text-slate-900">$2,610</strong>
+              </div>
+              <div class="flex justify-between items-center pt-1">
+                <span class="font-bold text-slate-800">Total Annual Tax Liability</span>
+                <strong id="tax-res-total" class="text-base font-extrabold text-emerald-700">$18,112</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 mt-4 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+          <span>Includes 92.35% SE taxable factor & 50% SE tax deduction</span>
+          <span>Effective Tax Rate on Profit: <strong id="tax-res-eff" class="text-slate-700">24.8%</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TOOL 4: HOURLY-TO-SALARY & MULTI-CURRENCY CONVERTER                 -->
+    <!-- =================================================================== -->
+    <section id="panel-salary" class="tool-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Inputs -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Rate & Schedule Settings</h2>
+
+        <!-- Hourly Rate -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="sal-hourly-num" class="text-sm font-semibold text-slate-700">Hourly Rate</label>
+            <div class="relative w-32">
+              <span id="sal-curr-symbol" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-semibold">$</span>
+              <input id="sal-hourly-num" type="number" min="1" max="2000" step="1" value="45"
+                class="w-full pl-7 pr-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+            </div>
+          </div>
+          <input id="sal-hourly-range" type="range" min="10" max="250" step="1" value="45" />
+        </div>
+
+        <!-- Hours Per Week -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="sal-hours-num" class="text-sm font-semibold text-slate-700">Billable Hours / Week</label>
+            <div class="relative w-28">
+              <input id="sal-hours-num" type="number" min="5" max="80" step="1" value="40"
+                class="w-full pl-3 pr-9 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">hrs</span>
+            </div>
+          </div>
+          <input id="sal-hours-range" type="range" min="10" max="60" step="1" value="40" />
+        </div>
+
+        <!-- Unpaid Time Off / Holidays (Weeks) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="sal-pto-num" class="text-sm font-semibold text-slate-700">Unpaid Time Off / Year</label>
+            <div class="relative w-28">
+              <input id="sal-pto-num" type="number" min="0" max="26" step="1" value="3"
+                class="w-full pl-3 pr-10 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-semibold">wks</span>
+            </div>
+          </div>
+          <input id="sal-pto-range" type="range" min="0" max="12" step="1" value="3" />
+          <p class="text-xs text-slate-500 mt-1">Accounts for unpaid vacation, sick days & holidays (52 − PTO weeks)</p>
+        </div>
+
+        <!-- Base Currency Selector -->
+        <div>
+          <label for="sal-base-curr" class="block text-sm font-semibold text-slate-700 mb-1.5">Base Input Currency</label>
+          <select id="sal-base-curr" class="w-full px-3.5 py-2 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:bg-white">
+            <option value="USD">USD ($) — US Dollar</option>
+            <option value="EUR">EUR (€) — Euro</option>
+            <option value="GBP">GBP (£) — British Pound</option>
+            <option value="CAD">CAD (C$) — Canadian Dollar</option>
+            <option value="AUD">AUD (A$) — Australian Dollar</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Right Column: Pay Breakdown & Live Multi-Currency Board -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <!-- 4 Timeframe Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Daily (8h)</p>
+              <p id="sal-res-daily" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">$360</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Weekly</p>
+              <p id="sal-res-weekly" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">$1,800</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Monthly Avg</p>
+              <p id="sal-res-monthly" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">$7,350</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200">
+              <p class="text-[11px] font-semibold text-emerald-800 uppercase">Annual Gross</p>
+              <p id="sal-res-annual" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">$88,200</p>
+            </div>
+          </div>
+
+          <!-- Multi-Currency Global Remote Board -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Global Remote Client Equivalents (Annual / Hourly)</h3>
+              <span id="sal-rate-status" class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Reference FX Rates</span>
+            </div>
+
+            <div id="sal-currency-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4 mt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>Working Weeks/Year: <strong id="sal-res-weeks" class="text-slate-700">49 weeks</strong></span>
+          <span>52-Week Unadjusted Equivalent: <strong id="sal-res-unadj" class="text-slate-700">$93,600</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- AD SLOT 2: POST-RESULTS IN-CONTENT BANNER (Clear 28px Whitespace)   -->
+    <!-- =================================================================== -->
+    <div class="mt-8 mb-12">
+      <div class="w-full max-w-4xl mx-auto bg-slate-100/90 border border-dashed border-slate-300 rounded-2xl p-4 flex flex-col items-center justify-center text-center min-h-[105px]">
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1">Advertisement · In-Article Display Slot (Responsive)</span>
+        <p class="text-xs text-slate-500">High-Viewability AdSense Placement — Positioned cleanly between interactive results and educational guide</p>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SEO EDUCATIONAL GUIDE, WORKED EXAMPLES & FAQ SECTION (650+ WORDS)   -->
+    <!-- Essential for Google AdSense Approval & Organic Search Ranking      -->
+    <!-- =================================================================== -->
+    <article id="educational-guide" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-10 space-y-8">
+      <div class="border-b border-slate-100 pb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Financial Planning Guide</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          How to Use These Four Calculators to Build Wealth & Manage Freelance Cash Flow
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+          Whether you are paying off high-interest debt, compounding long-term index investments, or pricing international freelance contracts, small adjustments in your monthly cash flow produce dramatic multi-year results. Below is a breakdown of the formulas behind each tool and real-world worked examples.
+        </p>
+      </div>
+
+      <!-- 2x2 Educational Breakdown -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+        <div class="space-y-2.5">
+          <h3 class="text-lg font-bold text-slate-900">1. The Math Behind Extra Loan Payments</h3>
+          <p>
+            Standard installment loans—such as auto loans, student loans, and fixed-rate mortgages—use daily or monthly compounding amortization. In the early months of a loan, a large portion of your required payment covers accrued interest rather than principal.
+          </p>
+          <p>
+            <strong>Worked Example:</strong> On a $28,000 loan at 6.8% APR over 5 years, your required payment is $552/month and total interest is $5,109. Adding just <strong>$200/month</strong> directly toward principal cuts 18 months off your loan term and saves <strong>$1,532 in interest</strong>—equivalent to earning a guaranteed, tax-free 6.8% return on every extra dollar.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-lg font-bold text-slate-900">2. Compound Interest & Inflation Purchasing Power</h3>
+          <p>
+            Compound interest occurs when your investment earnings generate their own earnings over subsequent periods. While nominal future balances look impressive, factoring in historical inflation (~2.5% per year) reveals what your portfolio will actually buy in today's dollars.
+          </p>
+          <p>
+            <strong>Worked Example:</strong> Starting with $10,000 and investing $500/month at an 8% average annual return grows to <strong>$343,803</strong> over 20 years. Only $130,000 of that balance came from your own pocket—the remaining $213,803 (62%) is pure compound growth.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-lg font-bold text-slate-900">3. How Freelancers Should Set Aside Quarterly Taxes</h3>
+          <p>
+            Unlike W-2 employees whose employers withhold payroll and income taxes automatically, independent contractors and self-employed creators must pay both sides of Social Security and Medicare taxes (15.3% self-employment tax on 92.35% of net profit) plus federal and state income taxes.
+          </p>
+          <p>
+            <strong>Best Practice:</strong> Deduct legitimate business software, equipment, and home-office expenses first, then automatically transfer your calculated <strong>Per-Invoice Set-Aside Percentage</strong> (typically 22%–30%) into a dedicated high-yield tax savings account every time a client pays you.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <h3 class="text-lg font-bold text-slate-900">4. Converting Hourly Freelance Rates to Annual Salaries</h3>
+          <p>
+            A common mistake when transitioning from salaried employment to consulting is multiplying an hourly rate by 2,080 hours (40 hours × 52 weeks). Independent contractors do not receive paid vacation, sick leave, or paid public holidays.
+          </p>
+          <p>
+            <strong>Worked Example:</strong> Billing $45/hour for 40 hours a week generates $93,600 over 52 non-stop weeks, but taking 3 weeks of unpaid time off adjusts your realistic annual gross income to <strong>$88,200</strong> across 49 working weeks.
+          </p>
+        </div>
+      </div>
+
+      <!-- FAQ Accordion -->
+      <div class="pt-6 border-t border-slate-100">
+        <h3 class="text-xl font-bold text-slate-900 mb-4">Frequently Asked Questions</h3>
+        <div class="space-y-3">
+          <details class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 open:bg-white open:shadow-sm transition">
+            <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none text-sm sm:text-base">
+              <span>Should I pay off extra debt or invest in the stock market first?</span>
+              <span class="text-emerald-600 font-bold group-open:rotate-45 transition-transform text-lg">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+              A widely used rule of thumb compares your loan's interest rate against expected after-tax investment returns. High-interest debt above 7%–8% APR (such as credit cards or personal loans) usually beats conservative market returns when paid off early, whereas low-interest debt under 4%–5% often favors investing while making standard payments.
+            </p>
+          </details>
+
+          <details class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 open:bg-white open:shadow-sm transition">
+            <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none text-sm sm:text-base">
+              <span>When are IRS quarterly estimated tax payments due?</span>
+              <span class="text-emerald-600 font-bold group-open:rotate-45 transition-transform text-lg">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+              In the United States, quarterly estimated tax payments are generally due on April 15 (Q1), June 15 (Q2), September 15 (Q3), and January 15 of the following year (Q4). If a due date falls on a weekend or federal holiday, the deadline shifts to the next business day.
+            </p>
+          </details>
+
+          <details class="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 open:bg-white open:shadow-sm transition">
+            <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none text-sm sm:text-base">
+              <span>Is my financial data stored on your servers when I use these calculators?</span>
+              <span class="text-emerald-600 font-bold group-open:rotate-45 transition-transform text-lg">+</span>
+            </summary>
+            <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+              No. Every calculation runs 100% locally inside your web browser using client-side JavaScript. Your income, loan balances, and tax numbers are never transmitted to or stored on any external server.
+            </p>
+          </details>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER WITH MANDATORY ADSENSE COMPLIANCE & TRUST PAGES                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-white text-lg">FinPulse Toolkit</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">Free Finance Utilities</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-md">
+            Fast, browser-based financial calculators designed for everyday savers, investors, and independent creators.
+          </p>
+        </div>
+
+        <!-- Trust Page Triggers -->
+        <div class="flex flex-wrap gap-4 text-xs sm:text-sm font-medium">
+          <button onclick="openLegalModal('about')" class="hover:text-emerald-400 transition">About Us</button>
+          <button onclick="openLegalModal('privacy')" class="hover:text-emerald-400 transition">Privacy Policy</button>
+          <button onclick="openLegalModal('terms')" class="hover:text-emerald-400 transition">Terms of Service</button>
+          <button onclick="openLegalModal('disclaimer')" class="hover:text-emerald-400 transition">Financial Disclaimer</button>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>© 2026 FinPulse Toolkit. All rights reserved. Educational estimates only — not certified financial or tax advice.</p>
+        <p>Built for speed & privacy · Zero server-side data collection</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION (Replaces alert() cleanly)                         -->
+  <!-- ===================================================================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-msg">Summary copied to clipboard!</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LEGAL & TRUST PAGES MODAL (Privacy Policy, Terms, Disclaimer, About)  -->
+  <!-- ===================================================================== -->
+  <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h3 id="legal-modal-title" class="text-lg font-extrabold text-slate-900">Privacy Policy</h3>
+        <button onclick="closeLegalModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="legal-modal-body" class="p-6 overflow-y-auto text-sm text-slate-600 space-y-3 leading-relaxed">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+        <button onclick="closeLegalModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. GLOBAL STATE & TOOL METADATA
+    // -----------------------------------------------------------------------
+    let activeTool = 'loan';
+    let loanChartInstance = null;
+    let compoundChartInstance = null;
+    let taxChartInstance = null;
+
+    const toolMetadata = {
+      loan: {
+        badge: 'Debt Acceleration Simulator',
+        title: 'Extra Payment Loan Payoff Calculator',
+        subtitle: 'Calculate how much interest you save and how many months earlier you become debt-free by adding extra monthly payments.'
+      },
+      compound: {
+        badge: 'Wealth & FIRE Growth Projector',
+        title: 'Compound Interest & Inflation Visualizer',
+        subtitle: 'Visualize how recurring monthly investments compound over decades and compare nominal growth against inflation-adjusted purchasing power.'
+      },
+      tax: {
+        badge: '1099 & Creator Tax Planner',
+        title: 'Freelance Quarterly Tax & Set-Aside Estimator',
+        subtitle: 'Estimate self-employment tax, federal and state income tax, and the exact percentage to save from every client invoice.'
+      },
+      salary: {
+        badge: 'Remote Rate & FX Calculator',
+        title: 'Hourly-to-Salary & Multi-Currency Converter',
+        subtitle: 'Convert hourly consulting rates into realistic annual salaries accounting for unpaid time off, plus global currency equivalents.'
+      }
+    };
+
+    // Currency formatter helper
+    function fmtCurrency(num, symbol = '$', decimals = 0) {
+      if (!isFinite(num)) return symbol + '0';
+      return symbol + num.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    // Toast notification helper (never uses alert())
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // Sync slider and number input pairs
+    function bindInputPair(numId, rangeId, callback) {
+      const numEl = document.getElementById(numId);
+      const rangeEl = document.getElementById(rangeId);
+
+      numEl.addEventListener('input', () => {
+        const val = parseFloat(numEl.value);
+        if (!isNaN(val)) {
+          rangeEl.value = Math.min(Math.max(val, parseFloat(rangeEl.min)), parseFloat(rangeEl.max));
+        }
+        callback();
+      });
+
+      rangeEl.addEventListener('input', () => {
+        numEl.value = rangeEl.value;
+        callback();
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. TOOL NAVIGATION SWITCHER
+    // -----------------------------------------------------------------------
+    function switchTool(toolKey) {
+      activeTool = toolKey;
+
+      // Update navigation button styles
+      document.querySelectorAll('.tool-tab').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900');
+      });
+      const activeBtn = document.getElementById('nav-' + toolKey);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100', 'hover:text-slate-900');
+      }
+
+      // Show active panel
+      document.querySelectorAll('.tool-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById('panel-' + toolKey).classList.remove('hidden');
+
+      // Update header copy
+      const meta = toolMetadata[toolKey];
+      document.getElementById('tool-badge').textContent = meta.badge;
+      document.getElementById('tool-title').textContent = meta.title;
+      document.getElementById('tool-subtitle').textContent = meta.subtitle;
+
+      // Recalculate and resize active chart cleanly
+      if (toolKey === 'loan') calculateLoan();
+      if (toolKey === 'compound') calculateCompound();
+      if (toolKey === 'tax') calculateTax();
+      if (toolKey === 'salary') calculateSalary();
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. CALCULATOR 1: EXTRA PAYMENT LOAN PAYOFF SIMULATOR
+    // -----------------------------------------------------------------------
+    function setLoanExtra(amount) {
+      document.getElementById('loan-extra-num').value = amount;
+      document.getElementById('loan-extra-range').value = amount;
+      calculateLoan();
+    }
+
+    function calculateLoan() {
+      const principal = Math.max(0, parseFloat(document.getElementById('loan-balance-num').value) || 0);
+      const apr = Math.max(0, parseFloat(document.getElementById('loan-rate-num').value) || 0);
+      const years = Math.max(1, parseFloat(document.getElementById('loan-term-num').value) || 1);
+      const extra = Math.max(0, parseFloat(document.getElementById('loan-extra-num').value) || 0);
+
+      const monthlyRate = (apr / 100) / 12;
+      const totalMonths = Math.round(years * 12);
+
+      // Standard monthly payment formula
+      let baseMonthly = 0;
+      if (monthlyRate === 0) {
+        baseMonthly = principal / totalMonths;
+      } else {
+        baseMonthly = (principal * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -totalMonths));
+      }
+
+      // Simulate standard schedule
+      let stdBal = principal;
+      let stdInterest = 0;
+      const stdSeries = [principal];
+      for (let m = 1; m <= totalMonths; m++) {
+        const interestForMonth = stdBal * monthlyRate;
+        stdInterest += interestForMonth;
+        stdBal = Math.max(0, stdBal + interestForMonth - baseMonthly);
+        if (m % 3 === 0 || m === totalMonths) stdSeries.push(Math.round(stdBal));
+      }
+
+      // Simulate accelerated schedule with extra monthly payment
+      let accBal = principal;
+      let accInterest = 0;
+      let accMonths = 0;
+      const accMap = { 0: principal };
+
+      while (accBal > 0.01 && accMonths < 600) {
+        accMonths++;
+        const interestForMonth = accBal * monthlyRate;
+        accInterest += interestForMonth;
+        const payment = Math.min(accBal + interestForMonth, baseMonthly + extra);
+        accBal = Math.max(0, accBal + interestForMonth - payment);
+        accMap[accMonths] = Math.round(accBal);
+      }
+
+      const accSeries = [principal];
+      const labels = ['Start'];
+      for (let m = 3; m <= totalMonths; m += 3) {
+        labels.push('Mo ' + m);
+        accSeries.push(accMap[m] !== undefined ? accMap[m] : 0);
+      }
+      if (totalMonths % 3 !== 0) {
+        labels.push('Mo ' + totalMonths);
+        accSeries.push(accMap[totalMonths] !== undefined ? accMap[totalMonths] : 0);
+      }
+
+      const interestSaved = Math.max(0, stdInterest - accInterest);
+      const monthsSaved = Math.max(0, totalMonths - accMonths);
+      const accYrs = Math.floor(accMonths / 12);
+      const accRemMos = accMonths % 12;
+      const origYrs = Math.floor(totalMonths / 12);
+      const origRemMos = totalMonths % 12;
+
+      // Update DOM
+      document.getElementById('loan-res-saved').textContent = fmtCurrency(interestSaved);
+      document.getElementById('loan-res-payoff-date').textContent =
+        monthsSaved > 0 ? `Debt-free ${monthsSaved} mos sooner` : 'Add extra payment to save';
+      document.getElementById('loan-res-new-time').textContent = `${accYrs} yrs ${accRemMos} mos`;
+      document.getElementById('loan-res-orig-time').textContent = `vs. ${origYrs} yrs ${origRemMos} mos standard`;
+      document.getElementById('loan-res-monthly').textContent = fmtCurrency(baseMonthly + extra);
+      document.getElementById('loan-res-base-monthly').textContent = `Base payment: ${fmtCurrency(baseMonthly)}/mo`;
+      document.getElementById('loan-res-orig-int').textContent = fmtCurrency(stdInterest);
+      document.getElementById('loan-res-new-int').textContent = fmtCurrency(accInterest);
+
+      // Update Chart.js
+      const ctx = document.getElementById('loanChart').getContext('2d');
+      if (loanChartInstance) loanChartInstance.destroy();
+      loanChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Standard Balance',
+              data: stdSeries,
+              borderColor: '#94a3b8',
+              backgroundColor: 'rgba(148, 163, 184, 0.08)',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              tension: 0.25
+            },
+            {
+              label: 'With Extra Payment',
+              data: accSeries,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              borderWidth: 2.5,
+              fill: true,
+              pointRadius: 0,
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 7, font: { size: 11 } } },
+            y: {
+              border: { display: false },
+              ticks: {
+                font: { size: 11 },
+                callback: (val) => '$' + (val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. CALCULATOR 2: COMPOUND INTEREST & INFLATION VISUALIZER
+    // -----------------------------------------------------------------------
+    function calculateCompound() {
+      const initial = Math.max(0, parseFloat(document.getElementById('comp-initial-num').value) || 0);
+      const monthly = Math.max(0, parseFloat(document.getElementById('comp-monthly-num').value) || 0);
+      const nominalRate = Math.max(0, parseFloat(document.getElementById('comp-rate-num').value) || 0) / 100;
+      const years = Math.max(1, parseInt(document.getElementById('comp-years-num').value) || 1);
+      const adjustInflation = document.getElementById('comp-inflation-toggle').checked;
+
+      // Real return rate adjusted for 2.5% inflation if toggled
+      const inflationRate = 0.025;
+      const effectiveAnnualRate = adjustInflation
+        ? ((1 + nominalRate) / (1 + inflationRate)) - 1
+        : nominalRate;
+      const monthlyRate = effectiveAnnualRate / 12;
+
+      const labels = [];
+      const principalData = [];
+      const interestData = [];
+
+      let balance = initial;
+      let totalPrincipal = initial;
+
+      for (let y = 1; y <= years; y++) {
+        for (let m = 1; m <= 12; m++) {
+          balance = balance * (1 + monthlyRate) + monthly;
+          totalPrincipal += monthly;
+        }
+        labels.push('Yr ' + y);
+        principalData.push(Math.round(totalPrincipal));
+        interestData.push(Math.max(0, Math.round(balance - totalPrincipal)));
+      }
+
+      const finalTotal = Math.max(0, balance);
+      const totalInterest = Math.max(0, finalTotal - totalPrincipal);
+      const principalPct = finalTotal > 0 ? Math.round((totalPrincipal / finalTotal) * 100) : 100;
+      const interestPct = 100 - principalPct;
+      const multiplier = totalPrincipal > 0 ? (finalTotal / totalPrincipal).toFixed(2) : '1.00';
+
+      document.getElementById('comp-res-total').textContent = fmtCurrency(finalTotal);
+      document.getElementById('comp-res-mode-note').textContent = adjustInflation
+        ? "In today's inflation-adjusted dollars"
+        : 'Nominal future dollars';
+      document.getElementById('comp-res-principal').textContent = fmtCurrency(totalPrincipal);
+      document.getElementById('comp-res-principal-pct').textContent = `${principalPct}% of final balance`;
+      document.getElementById('comp-res-interest').textContent = fmtCurrency(totalInterest);
+      document.getElementById('comp-res-interest-pct').textContent = `${interestPct}% earned from interest`;
+      document.getElementById('comp-res-multiplier').textContent = `${multiplier}x`;
+
+      const ctx = document.getElementById('compoundChart').getContext('2d');
+      if (compoundChartInstance) compoundChartInstance.destroy();
+      compoundChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Total Principal',
+              data: principalData,
+              backgroundColor: '#334155',
+              borderRadius: 4
+            },
+            {
+              label: 'Compound Growth',
+              data: interestData,
+              backgroundColor: '#10b981',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 11 } } },
+            y: {
+              stacked: true,
+              border: { display: false },
+              ticks: {
+                font: { size: 11 },
+                callback: (val) => '$' + (val >= 1000000 ? (val / 1000000).toFixed(1) + 'M' : val >= 1000 ? (val / 1000).toFixed(0) + 'k' : val)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. CALCULATOR 3: FREELANCE QUARTERLY TAX & SET-ASIDE ESTIMATOR
+    // -----------------------------------------------------------------------
+    function calculateFederalProgressiveTax(taxableIncome, status) {
+      if (taxableIncome <= 0) return 0;
+      const brackets = status === 'married'
+        ? [
+            { limit: 23850, rate: 0.10 },
+            { limit: 96950, rate: 0.12 },
+            { limit: 206700, rate: 0.22 },
+            { limit: 394600, rate: 0.24 },
+            { limit: Infinity, rate: 0.32 }
+          ]
+        : [
+            { limit: 11925, rate: 0.10 },
+            { limit: 48475, rate: 0.12 },
+            { limit: 103350, rate: 0.22 },
+            { limit: 197300, rate: 0.24 },
+            { limit: Infinity, rate: 0.32 }
+          ];
+
+      let tax = 0;
+      let prevLimit = 0;
+      for (const b of brackets) {
+        if (taxableIncome > prevLimit) {
+          const taxableInBracket = Math.min(taxableIncome, b.limit) - prevLimit;
+          tax += taxableInBracket * b.rate;
+          prevLimit = b.limit;
+        } else {
+          break;
+        }
+      }
+      return tax;
+    }
+
+    function calculateTax() {
+      const gross = Math.max(0, parseFloat(document.getElementById('tax-gross-num').value) || 0);
+      const expenses = Math.max(0, parseFloat(document.getElementById('tax-exp-num').value) || 0);
+      const status = document.getElementById('tax-filing').value;
+      const stateRate = Math.max(0, parseFloat(document.getElementById('tax-state-num').value) || 0) / 100;
+
+      const netProfit = Math.max(0, gross - expenses);
+      // IRS Self-Employment tax applies to 92.35% of net earnings at 15.3%
+      const seTaxable = netProfit * 0.9235;
+      const seTax = seTaxable * 0.153;
+
+      // Standard deduction + 50% of SE tax deduction
+      const stdDeduction = status === 'married' ? 30000 : status === 'hoh' ? 22500 : 15000;
+      const fedTaxable = Math.max(0, netProfit - (seTax * 0.5) - stdDeduction);
+      const fedTax = calculateFederalProgressiveTax(fedTaxable, status);
+      const stateTax = Math.max(0, (netProfit - (seTax * 0.5)) * stateRate);
+
+      const totalTax = seTax + fedTax + stateTax;
+      const quarterlyPayment = totalTax / 4;
+      const netTakeHome = Math.max(0, netProfit - totalTax);
+      const setAsidePct = netProfit > 0 ? (totalTax / netProfit) * 100 : 0;
+
+      document.getElementById('tax-res-setaside-pct').textContent = setAsidePct.toFixed(1) + '%';
+      document.getElementById('tax-res-quarterly').textContent = fmtCurrency(quarterlyPayment);
+      document.getElementById('tax-res-net').textContent = fmtCurrency(netTakeHome);
+      document.getElementById('tax-res-net-mo').textContent = `${fmtCurrency(netTakeHome / 12)} / month after tax & exp`;
+      document.getElementById('tax-res-profit').textContent = fmtCurrency(netProfit);
+      document.getElementById('tax-res-se').textContent = fmtCurrency(seTax);
+      document.getElementById('tax-res-fed').textContent = fmtCurrency(fedTax);
+      document.getElementById('tax-res-state').textContent = fmtCurrency(stateTax);
+      document.getElementById('tax-res-total').textContent = fmtCurrency(totalTax);
+      document.getElementById('tax-res-eff').textContent = setAsidePct.toFixed(1) + '%';
+
+      const ctx = document.getElementById('taxChart').getContext('2d');
+      if (taxChartInstance) taxChartInstance.destroy();
+      taxChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Net Take-Home', 'Self-Employment Tax', 'Federal Tax', 'State Tax'],
+          datasets: [{
+            data: [
+              Math.round(netTakeHome),
+              Math.round(seTax),
+              Math.round(fedTax),
+              Math.round(stateTax)
+            ],
+            backgroundColor: ['#10b981', '#f59e0b', '#0ea5e9', '#6366f1'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${fmtCurrency(ctx.parsed)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. CALCULATOR 4: HOURLY-TO-SALARY & MULTI-CURRENCY CONVERTER
+    // -----------------------------------------------------------------------
+    const currencyConfig = {
+      USD: { symbol: '$', rateFromUSD: 1.00, name: 'US Dollar' },
+      EUR: { symbol: '€', rateFromUSD: 0.92, name: 'Euro' },
+      GBP: { symbol: '£', rateFromUSD: 0.79, name: 'British Pound' },
+      CAD: { symbol: 'C$', rateFromUSD: 1.38, name: 'Canadian Dollar' },
+      AUD: { symbol: 'A$', rateFromUSD: 1.52, name: 'Australian Dollar' }
+    };
+
+    function calculateSalary() {
+      const hourly = Math.max(0, parseFloat(document.getElementById('sal-hourly-num').value) || 0);
+      const hoursPerWeek = Math.max(1, parseFloat(document.getElementById('sal-hours-num').value) || 40);
+      const ptoWeeks = Math.min(51, Math.max(0, parseFloat(document.getElementById('sal-pto-num').value) || 0));
+      const baseCode = document.getElementById('sal-base-curr').value;
+      const baseInfo = currencyConfig[baseCode];
+
+      document.getElementById('sal-curr-symbol').textContent = baseInfo.symbol;
+
+      const workingWeeks = 52 - ptoWeeks;
+      const daily = hourly * 8;
+      const weekly = hourly * hoursPerWeek;
+      const annual = weekly * workingWeeks;
+      const monthly = annual / 12;
+      const unadjustedAnnual = weekly * 52;
+
+      document.getElementById('sal-res-daily').textContent = fmtCurrency(daily, baseInfo.symbol);
+      document.getElementById('sal-res-weekly').textContent = fmtCurrency(weekly, baseInfo.symbol);
+      document.getElementById('sal-res-monthly').textContent = fmtCurrency(monthly, baseInfo.symbol);
+      document.getElementById('sal-res-annual').textContent = fmtCurrency(annual, baseInfo.symbol);
+      document.getElementById('sal-res-weeks').textContent = `${workingWeeks} weeks`;
+      document.getElementById('sal-res-unadj').textContent = fmtCurrency(unadjustedAnnual, baseInfo.symbol);
+
+      // Convert base currency to USD first, then to each target currency
+      const annualInUSD = annual / baseInfo.rateFromUSD;
+      const hourlyInUSD = hourly / baseInfo.rateFromUSD;
+
+      const grid = document.getElementById('sal-currency-grid');
+      grid.innerHTML = '';
+
+      Object.entries(currencyConfig).forEach(([code, info]) => {
+        if (code === baseCode) return;
+        const convAnnual = annualInUSD * info.rateFromUSD;
+        const convHourly = hourlyInUSD * info.rateFromUSD;
+
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/80';
+        card.innerHTML = `
+          <div>
+            <span class="text-xs font-extrabold text-slate-800">${code}</span>
+            <span class="text-xs text-slate-500 ml-1">${info.name}</span>
+            <p class="text-[11px] text-slate-400 mt-0.5">${fmtCurrency(convHourly, info.symbol, 2)} / hr</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-extrabold text-slate-900">${fmtCurrency(convAnnual, info.symbol)}/yr</p>
+            <p class="text-[11px] text-emerald-700 font-semibold">${fmtCurrency(convAnnual / 12, info.symbol)}/mo</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. SHARE SUMMARY, RESET & LEGAL MODALS
+    // -----------------------------------------------------------------------
+    function copyShareableSummary() {
+      let summary = '';
+      if (activeTool === 'loan') {
+        summary = `Loan Payoff Plan (FinPulse): Save ${document.getElementById('loan-res-saved').textContent} in interest and become debt-free in ${document.getElementById('loan-res-new-time').textContent} with a ${document.getElementById('loan-res-monthly').textContent}/mo payment.`;
+      } else if (activeTool === 'compound') {
+        summary = `Compound Growth Projection (FinPulse): Projected portfolio value of ${document.getElementById('comp-res-total').textContent} (${document.getElementById('comp-res-principal').textContent} principal + ${document.getElementById('comp-res-interest').textContent} compound growth).`;
+      } else if (activeTool === 'tax') {
+        summary = `Freelance Tax Plan (FinPulse): Set aside ${document.getElementById('tax-res-setaside-pct').textContent} per invoice (${document.getElementById('tax-res-quarterly').textContent}/quarter) for an estimated net take-home of ${document.getElementById('tax-res-net').textContent}.`;
+      } else {
+        summary = `Freelance Rate Conversion (FinPulse): ${document.getElementById('sal-curr-symbol').textContent}${document.getElementById('sal-hourly-num').value}/hr equals ${document.getElementById('sal-res-annual').textContent}/yr (${document.getElementById('sal-res-monthly').textContent}/mo) across ${document.getElementById('sal-res-weeks').textContent}.`;
+      }
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = summary;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Calculation summary copied to clipboard!');
+    }
+
+    function resetCurrentTool() {
+      if (activeTool === 'loan') {
+        document.getElementById('loan-balance-num').value = 28000;
+        document.getElementById('loan-balance-range').value = 28000;
+        document.getElementById('loan-rate-num').value = 6.8;
+        document.getElementById('loan-rate-range').value = 6.8;
+        document.getElementById('loan-term-num').value = 5;
+        document.getElementById('loan-term-range').value = 5;
+        setLoanExtra(200);
+      } else if (activeTool === 'compound') {
+        document.getElementById('comp-initial-num').value = 10000;
+        document.getElementById('comp-initial-range').value = 10000;
+        document.getElementById('comp-monthly-num').value = 500;
+        document.getElementById('comp-monthly-range').value = 500;
+        document.getElementById('comp-rate-num').value = 8.0;
+        document.getElementById('comp-rate-range').value = 8.0;
+        document.getElementById('comp-years-num').value = 20;
+        document.getElementById('comp-years-range').value = 20;
+        document.getElementById('comp-inflation-toggle').checked = false;
+        calculateCompound();
+      } else if (activeTool === 'tax') {
+        document.getElementById('tax-gross-num').value = 85000;
+        document.getElementById('tax-gross-range').value = 85000;
+        document.getElementById('tax-exp-num').value = 12000;
+        document.getElementById('tax-exp-range').value = 12000;
+        document.getElementById('tax-filing').value = 'single';
+        document.getElementById('tax-state-num').value = 4.5;
+        document.getElementById('tax-state-range').value = 4.5;
+        calculateTax();
+      } else if (activeTool === 'salary') {
+        document.getElementById('sal-hourly-num').value = 45;
+        document.getElementById('sal-hourly-range').value = 45;
+        document.getElementById('sal-hours-num').value = 40;
+        document.getElementById('sal-hours-range').value = 40;
+        document.getElementById('sal-pto-num').value = 3;
+        document.getElementById('sal-pto-range').value = 3;
+        document.getElementById('sal-base-curr').value = 'USD';
+        calculateSalary();
+      }
+      showToast('Reset to default values');
+    }
+
+    const legalContent = {
+      about: {
+        title: 'About FinPulse Toolkit',
+        body: `
+          <p><strong>FinPulse Toolkit</strong> provides fast, privacy-first financial and freelance calculators designed to help everyday savers, investors, and independent creators make informed money decisions.</p>
+          <p>All calculators execute directly inside your browser with zero server-side storage of your personal financial inputs.</p>
+        `
+      },
+      privacy: {
+        title: 'Privacy Policy & AdSense Cookie Disclosure',
+        body: `
+          <p><strong>1. Client-Side Calculation Privacy:</strong> We do not collect, transmit, or store any financial figures (income, loan balances, tax rates, or salary inputs) entered into our calculators.</p>
+          <p><strong>2. Third-Party Advertising (Google AdSense):</strong> We use Google AdSense to display advertisements. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.</p>
+          <p><strong>3. Opting Out:</strong> Users may opt out of personalized advertising by visiting Google's <a href="https://myadcenter.google.com" target="_blank" rel="noopener" class="text-emerald-700 underline">Ad Settings</a>.</p>
+        `
+      },
+      terms: {
+        title: 'Terms of Service',
+        body: `
+          <p>By accessing and using FinPulse Toolkit, you agree to use these calculators solely for personal, non-commercial educational and planning purposes.</p>
+          <p>While we strive for mathematical accuracy, we make no warranties regarding the completeness or applicability of any calculation to your individual tax or lending situation.</p>
+        `
+      },
+      disclaimer: {
+        title: 'Financial & Tax Disclaimer',
+        body: `
+          <p><strong>Not Professional Advice:</strong> The outputs generated by the Loan Payoff, Compound Interest, Freelance Tax, and Salary Converters are mathematical estimates for educational purposes only.</p>
+          <p>Tax brackets, deductions, lending terms, and foreign exchange rates change frequently. Always consult a Certified Public Accountant (CPA), tax attorney, or licensed financial advisor before making major financial decisions.</p>
+        `
+      }
+    };
+
+    function openLegalModal(type) {
+      const info = legalContent[type];
+      document.getElementById('legal-modal-title').textContent = info.title;
+      document.getElementById('legal-modal-body').innerHTML = info.body;
+      const modal = document.getElementById('legal-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLegalModal() {
+      const modal = document.getElementById('legal-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. INITIALIZATION ON PAGE LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      // Bind Loan inputs
+      bindInputPair('loan-balance-num', 'loan-balance-range', calculateLoan);
+      bindInputPair('loan-rate-num', 'loan-rate-range', calculateLoan);
+      bindInputPair('loan-term-num', 'loan-term-range', calculateLoan);
+      bindInputPair('loan-extra-num', 'loan-extra-range', calculateLoan);
+
+      // Bind Compound Interest inputs
+      bindInputPair('comp-initial-num', 'comp-initial-range', calculateCompound);
+      bindInputPair('comp-monthly-num', 'comp-monthly-range', calculateCompound);
+      bindInputPair('comp-rate-num', 'comp-rate-range', calculateCompound);
+      bindInputPair('comp-years-num', 'comp-years-range', calculateCompound);
+      document.getElementById('comp-inflation-toggle').addEventListener('change', calculateCompound);
+
+      // Bind Freelance Tax inputs
+      bindInputPair('tax-gross-num', 'tax-gross-range', calculateTax);
+      bindInputPair('tax-exp-num', 'tax-exp-range', calculateTax);
+      bindInputPair('tax-state-num', 'tax-state-range', calculateTax);
+      document.getElementById('tax-filing').addEventListener('change', calculateTax);
+
+      // Bind Salary & Currency inputs
+      bindInputPair('sal-hourly-num', 'sal-hourly-range', calculateSalary);
+      bindInputPair('sal-hours-num', 'sal-hours-range', calculateSalary);
+      bindInputPair('sal-pto-num', 'sal-pto-range', calculateSalary);
+      document.getElementById('sal-base-curr').addEventListener('change', calculateSalary);
+
+      // Run initial calculation
+      calculateLoan();
+    });
+  </script>
+</body>
+</html>
